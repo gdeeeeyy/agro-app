@@ -156,6 +156,7 @@ export default function CheckoutAddressesModal({
             </TouchableOpacity>
           </View>
         </View>
+        </KeyboardAvoidingView>
       </View>
     </Modal>
   );
