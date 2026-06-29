@@ -496,7 +496,8 @@ onPress={() => handleRemoveItem(item.product_id, item.variant_id ?? undefined)}
                 <Text style={styles.confirmButtonText}>{currentLanguage === 'ta' ? 'ஆர்டர் செய்யவும்' : 'Place Order'}</Text>
               </TouchableOpacity>
             </View>
-          </View>
+            </View>
+          </KeyboardAvoidingView>
         </View>
       </Modal>
 
