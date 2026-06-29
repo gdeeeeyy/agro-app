@@ -352,7 +352,7 @@ export default function AdminOrders() {
           onRequestClose={closeUpdateModal}
         >
         <SafeAreaView edges={['top']} style={{ backgroundColor: '#fff' }} />
-        <View style={styles.modalContainer}>
+        <KeyboardAvoidingView behavior="padding" style={styles.modalContainer}>
           <View style={styles.modalHeader}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               <TouchableOpacity onPress={closeUpdateModal} accessibilityLabel="Back" style={{ padding: 4 }}>
@@ -574,7 +574,7 @@ export default function AdminOrders() {
           </View>
           <View style={{ height: 10 }} />
           <SafeAreaView edges={['bottom']} style={{ backgroundColor: '#fff' }} />
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
       <View style={{ height: 10 }} />
       <SafeAreaView edges={['bottom']} style={{ backgroundColor: '#f5f5f5' }} />

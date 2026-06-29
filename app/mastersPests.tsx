@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, TextInput, FlatList, Alert, ScrollView, Image, Modal, Platform, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, TextInput, FlatList, Alert, ScrollView, Image, Modal, Platform, ActivityIndicator, KeyboardAvoidingView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
@@ -118,6 +118,7 @@ export default function MastersPests() {
 
   return (
     <SafeAreaView style={styles.container}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
       {Platform.OS === 'android' ? <View style={{ height: 20, backgroundColor: '#4caf50' }} /> : null}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()}>
@@ -507,6 +508,7 @@ export default function MastersPests() {
       </Modal>
 
       <SafeAreaView edges={['bottom']} style={{ backgroundColor: '#fff' }} />
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }

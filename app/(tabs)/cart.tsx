@@ -10,6 +10,8 @@ import {
   Modal,
   ScrollView,
   TextInput,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -378,7 +380,8 @@ onPress={() => handleRemoveItem(item.product_id, item.variant_id ?? undefined)}
         onRequestClose={() => setPaymentModalVisible(false)}
       >
         <View style={styles.modalOverlay}>
-          <View style={styles.modalContainer}>
+          <KeyboardAvoidingView behavior="padding" style={{ width: '100%', alignItems: 'center', justifyContent: 'center' }}>
+            <View style={styles.modalContainer}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>{t('payment.title')}</Text>
             </View>

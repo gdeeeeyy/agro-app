@@ -13,6 +13,8 @@ import {
   Alert,
   TextInput,
   Clipboard,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -351,7 +353,7 @@ export default function Orders() {
         presentationStyle="pageSheet"
       >
         <SafeAreaView edges={['top']} style={{ backgroundColor: '#fff' }} />
-        <View style={styles.modalContainer}>
+        <KeyboardAvoidingView behavior="padding" style={styles.modalContainer}>
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>{t('orders.orderDetails')}</Text>
             <TouchableOpacity onPress={() => { setDetailsModalVisible(false); setShowRatingEditor(false); }}>
@@ -615,7 +617,7 @@ export default function Orders() {
           </ScrollView>
           <View style={{ height: 10 }} />
           <SafeAreaView edges={['bottom']} style={{ backgroundColor: '#fff' }} />
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   );

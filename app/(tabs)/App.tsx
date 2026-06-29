@@ -175,7 +175,7 @@ export default function App() {
   }, [currentLanguage]);
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
       <View style={styles.wrapper}>
         <AppHeader />
 

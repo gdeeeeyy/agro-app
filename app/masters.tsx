@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useContext } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, TextInput, FlatList, Alert, ScrollView, Image, Modal, Platform, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, TextInput, FlatList, Alert, ScrollView, Image, Modal, Platform, ActivityIndicator, KeyboardAvoidingView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
@@ -390,6 +390,7 @@ export default function Masters() {
 
   return (
     <SafeAreaView style={styles.container}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
       {/* Green header area covering safe zone above Masters */}
       <View style={{ backgroundColor: '#4caf50' }}>
         {Platform.OS === 'android' ? (
@@ -1419,6 +1420,7 @@ if (diseasePendingImageUri) { const up = await uploadImage(diseasePendingImageUr
         </View>
       </Modal>
 
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }

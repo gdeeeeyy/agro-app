@@ -144,7 +144,7 @@ export default function AuthScreen({ initialMode = 'login' }: AuthScreenProps) {
       <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
         <View style={{ flex: 1 }}>
           <KeyboardAvoidingView
-            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+            behavior="padding"
             style={styles.keyboardAvoidingView}
           >
             <View style={styles.content}>

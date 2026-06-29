@@ -8,6 +8,8 @@ import {
   StyleSheet,
   Alert,
   ScrollView,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { UserContext } from '../context/UserContext';
@@ -93,7 +95,8 @@ export default function CheckoutAddressesModal({
       onRequestClose={onClose}
     >
       <View style={styles.modalOverlay}>
-        <View style={styles.modalContainer}>
+        <KeyboardAvoidingView behavior="padding" style={{ width: '100%', alignItems: 'center', justifyContent: 'center' }}>
+          <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>{currentLanguage === 'ta' ? 'முகவரிகள் உள்ளிடவும்' : 'Enter Addresses'}</Text>
             <TouchableOpacity onPress={onClose} accessibilityLabel="Close" style={{ padding: 4 }}>

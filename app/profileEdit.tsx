@@ -1,5 +1,5 @@
 import React, { useContext, useState } from 'react';
-import { Alert, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Alert, StyleSheet, Text, TextInput, TouchableOpacity, View, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { UserContext } from '../context/UserContext';
@@ -23,6 +23,7 @@ export default function ProfileEdit() {
 
   return (
     <SafeAreaView style={styles.container} edges={['bottom']}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
       <TopBar title="Edit Profile" showBack onBack={() => router.back()} />
       <View style={styles.headerRow}>
         <TouchableOpacity onPress={() => router.back()} accessibilityLabel="Back" style={{ padding: 6 }}>
@@ -43,6 +44,7 @@ export default function ProfileEdit() {
           <Text style={styles.saveText}>Save</Text>
         </TouchableOpacity>
       </View>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }

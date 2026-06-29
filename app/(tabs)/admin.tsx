@@ -784,7 +784,7 @@ const pickImage = async () => {
         animationType="slide"
         presentationStyle="pageSheet"
       >
-        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
           <View style={styles.modalContainer}>
             <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>

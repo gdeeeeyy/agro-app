@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, FlatList, TextInput, Alert } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, FlatList, TextInput, Alert, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
@@ -107,6 +107,7 @@ export default function KeywordsScreen() {
         </View>
       </View>
 
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
       <View style={styles.body}>
         <View style={styles.addKeywordContainer}>
           <TextInput
@@ -140,6 +141,7 @@ export default function KeywordsScreen() {
           />
         )}
       </View>
+      </KeyboardAvoidingView>
       <SafeAreaView edges={['bottom']} style={{ backgroundColor: '#fff' }} />
     </View>
   );
