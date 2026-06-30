@@ -1,11 +1,12 @@
 import React, { useContext } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { Alert, StyleSheet, Text, TouchableOpacity, View, ScrollView, Linking } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View, ScrollView, Linking } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { UserContext } from '../../context/UserContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { router } from 'expo-router';
 import TopBar from '../../components/TopBar';
+import Constants from 'expo-constants';
 
 export default function Profile() {
   const { user } = useContext(UserContext);
@@ -75,6 +76,7 @@ export default function Profile() {
           <Ionicons name="chevron-forward" size={18} color="#2d5016" />
         </TouchableOpacity>
       </ScrollView>
+      <Text style={styles.versionText}>v{Constants.expoConfig?.version ?? '2.5.0'}</Text>
     </SafeAreaView>
   );
 }
@@ -97,4 +99,5 @@ const styles = StyleSheet.create({
   },
   tileLeft: { flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 },
   tileTitle: { color: '#2d5016', fontWeight: '700', fontSize: 18, letterSpacing: 0.2, flexShrink: 1, flexWrap: 'wrap' },
+  versionText: { textAlign: 'center', color: '#aaa', fontSize: 12, paddingBottom: 12 },
 });
