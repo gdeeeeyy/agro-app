@@ -127,13 +127,9 @@ export default function ImprovedTechnologiesAdmin() {
   }, []);
 
   const labelForCategory = (c: any) => {
-    let labelEn = c.name_en;
+    const labelEn = c.name_en;
     const labelTa = c.name_ta;
-    if (c.slug === 'agronomy') labelEn = 'Agronomy crops';
-    else if (c.slug === 'horticulture') labelEn = 'Horticulture crops';
-    else if (c.slug === 'animal') labelEn = 'Animal Husbandary';
-    else if (c.slug === 'post-harvest') labelEn = 'Post Harvest technologies';
-    return currentLanguage === 'ta' && labelTa ? labelTa : labelEn;
+    return currentLanguage === 'ta' && labelTa ? labelTa : (labelEn || c.slug);
   };
 
   return (

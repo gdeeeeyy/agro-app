@@ -68,3 +68,5 @@ server/*.log
 # Misc
 *.swp
 *.swo
+scratch/
+

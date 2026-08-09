@@ -979,19 +979,7 @@ if (diseasePendingImageUri) { const up = await uploadImage(diseasePendingImageUr
           <View style={{ flexDirection:'row', flexWrap:'wrap', gap:8, marginTop:8 }}>
             {improvedCategories.map((c:any) => {
               const active = c.slug === improvedCategorySlug;
-              // Force exact category labels the user requested, regardless of DB seed state
-              let labelEn = c.name_en;
-              let labelTa = c.name_ta;
-              if (c.slug === 'agronomy') {
-                labelEn = 'Agronomy crops';
-              } else if (c.slug === 'horticulture') {
-                labelEn = 'Horticulture crops';
-              } else if (c.slug === 'animal') {
-                labelEn = 'Animal Husbandary';
-              } else if (c.slug === 'post-harvest') {
-                labelEn = 'Post Harvest technologies';
-              }
-              const label = currentLanguage === 'ta' && labelTa ? labelTa : labelEn;
+              const label = currentLanguage === 'ta' && c.name_ta ? c.name_ta : (c.name_en || c.slug);
               return (
                 <TouchableOpacity
                   key={c.id}

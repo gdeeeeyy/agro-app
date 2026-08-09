@@ -29,8 +29,8 @@ const TEXTBELT_KEY = process.env.TEXTBELT_KEY || 'textbelt';
 const GROQ_API_KEY = process.env.GROQ_API_KEY;
 const GROQ_BASE_URL = process.env.GROQ_BASE_URL || 'https://api.groq.com/openai/v1';
 // Vision-capable model name. You can override this on Render.
-// Note: Groq deprecates preview model IDs; check their deprecations page if you see 400 "decommissioned" errors.
-const GROQ_VISION_MODEL = process.env.GROQ_VISION_MODEL || 'meta-llama/llama-4-scout-17b-16e-instruct';
+// Note: Groq deprecates preview model IDs; check active vision models if you see 400/404 errors.
+const GROQ_VISION_MODEL = process.env.GROQ_VISION_MODEL || 'qwen/qwen3.6-27b';
 
 const ADMIN_OTP_NUMBER = '1234567890';
 const OTP_WINDOW_MINUTES = 10;
@@ -483,9 +483,7 @@ async function runMigrations() {
         ('horticulture', 'Horticulture crops', 'தோட்டக்கலைப் பயிர்கள்'),
         ('animal_husbandry', 'Animal Husbandary', 'கால்நடை வளர்ப்பு'),
         ('post_harvest', 'Post Harvest technologies', 'அறுவடை பிந்தைய தொழில்நுட்பங்கள்')
-      ON CONFLICT (slug) DO UPDATE SET
-        name_en = EXCLUDED.name_en,
-        name_ta = EXCLUDED.name_ta`);
+      ON CONFLICT (slug) DO NOTHING`);
 
     // Ensure Row Level Security is enabled on all tables (Secures Supabase Data API)
     const tables = [
@@ -2034,7 +2032,13 @@ app.post('/analyze-plant', async (req, res) => {
       });
     }
 
-    const base64Raw = base64Image.split(',')[1] || base64Image;
+    let mimeType = 'image/jpeg';
+    if (base64Image.startsWith('data:image/png')) {
+      mimeType = 'image/png';
+    } else if (base64Image.startsWith('data:image/webp')) {
+      mimeType = 'image/webp';
+    }
+    const base64Raw = base64Image.includes(',') ? base64Image.split(',')[1] : base64Image;
     const lang = language === 'ta' ? 'ta' : 'en';
 
     const prompts = {
@@ -2063,93 +2067,93 @@ Respond strictly in JSON:
 
     // Groq uses an OpenAI-compatible Chat Completions API.
     // For vision models, send a text+image message.
-    const payload = {
-      model: GROQ_VISION_MODEL,
-      temperature: 0.2,
-      max_tokens: 500,
-      messages: [
-        {
-          role: 'user',
-          content: [
-            { type: 'text', text: prompts[lang] },
-            {
-              type: 'image_url',
-              image_url: {
-                // base64 JPEG data URL
-                url: `data:image/jpeg;base64,${base64Raw}`,
-              },
-            },
-          ],
-        },
-      ],
-    };
+    const modelsToTry = Array.from(new Set([GROQ_VISION_MODEL, 'qwen/qwen3.6-27b']));
 
-    const url = `${GROQ_BASE_URL}/chat/completions`;
-
-    // Retry logic
-    const maxRetries = 3;
-    let attempt = 0;
     let lastErr = null;
-
-    while (attempt < maxRetries) {
-      try {
-        const response = await fetch(url, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${GROQ_API_KEY}`,
+    for (const modelCandidate of modelsToTry) {
+      const payload = {
+        model: modelCandidate,
+        temperature: 0.2,
+        max_tokens: 500,
+        messages: [
+          {
+            role: 'user',
+            content: [
+              { type: 'text', text: prompts[lang] },
+              {
+                type: 'image_url',
+                image_url: {
+                  url: `data:${mimeType};base64,${base64Raw}`,
+                },
+              },
+            ],
           },
-          body: JSON.stringify(payload),
-        });
+        ],
+      };
 
-        if (!response.ok) {
-          const errData = await response.json().catch(() => ({}));
-          const msg = errData?.error?.message || errData?.message || response.statusText;
-          throw new Error(`${response.status} ${msg}`);
-        }
+      const url = `${GROQ_BASE_URL}/chat/completions`;
 
-        const data = await response.json();
-        const textOutput = data?.choices?.[0]?.message?.content;
+      // Retry logic
+      const maxRetries = 2;
+      let attempt = 0;
 
-        if (!textOutput) {
-          throw new Error('No response from Groq API');
-        }
-
-        const jsonMatch = String(textOutput).match(/\{[\s\S]*\}/);
-        if (!jsonMatch) {
-          console.warn('No JSON found in Groq response:', textOutput);
-          return res.json({ plant: plantName, disease_or_pest: 'Unknown', description: String(textOutput), keywords: [] });
-        }
-
+      while (attempt < maxRetries) {
         try {
-          return res.json(JSON.parse(jsonMatch[0]));
-        } catch {
-          console.warn('Failed to parse extracted JSON:', jsonMatch[0]);
-          return res.json({ plant: plantName, disease_or_pest: 'Unknown', description: String(textOutput), keywords: [] });
-        }
-      } catch (err) {
-        lastErr = err;
-        const msg = String(err?.message || err);
-        const retriable = msg.includes('429') || msg.includes('503') || msg.toLowerCase().includes('timeout') || msg.toLowerCase().includes('network');
-        if (!retriable || attempt === maxRetries - 1) {
-          console.error('Groq API error:', msg);
-          return res.json({
-            plant: plantName,
-            disease_or_pest: 'Service unavailable',
-            description: 'AI service temporarily unavailable (try again later)',
-            keywords: [],
+          const response = await fetch(url, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${GROQ_API_KEY}`,
+            },
+            body: JSON.stringify(payload),
           });
+
+          if (!response.ok) {
+            const errData = await response.json().catch(() => ({}));
+            const msg = errData?.error?.message || errData?.message || response.statusText;
+            throw new Error(`${response.status} ${msg}`);
+          }
+
+          const data = await response.json();
+          const textOutput = data?.choices?.[0]?.message?.content;
+
+          if (!textOutput) {
+            throw new Error('No response from Groq API');
+          }
+
+          const jsonMatch = String(textOutput).match(/\{[\s\S]*\}/);
+          if (!jsonMatch) {
+            console.warn('No JSON found in Groq response:', textOutput);
+            return res.json({ plant: plantName, disease_or_pest: 'Unknown', description: String(textOutput), keywords: [] });
+          }
+
+          try {
+            return res.json(JSON.parse(jsonMatch[0]));
+          } catch {
+            console.warn('Failed to parse extracted JSON:', jsonMatch[0]);
+            return res.json({ plant: plantName, disease_or_pest: 'Unknown', description: String(textOutput), keywords: [] });
+          }
+        } catch (err) {
+          lastErr = err;
+          const msg = String(err?.message || err);
+          const retriable = msg.includes('429') || msg.includes('503') || msg.toLowerCase().includes('timeout') || msg.toLowerCase().includes('network');
+          if (!retriable) {
+            console.error(`Groq API model ${modelCandidate} error:`, msg);
+            break; // Try next model candidate if non-retriable error (e.g. 404/400 decommissioned)
+          }
+          if (attempt === maxRetries - 1) break;
+          const backoff = 1000 * Math.pow(2, attempt);
+          await new Promise((r) => setTimeout(r, backoff));
+          attempt++;
         }
-        const backoff = 1000 * Math.pow(2, attempt);
-        await new Promise((r) => setTimeout(r, backoff));
-        attempt++;
       }
     }
 
+    console.error('All Groq API models failed:', lastErr?.message);
     return res.json({
       plant: plantName,
       disease_or_pest: 'Service unavailable',
-      description: String(lastErr?.message || 'Unknown error'),
+      description: 'AI service temporarily unavailable (try again later)',
       keywords: [],
     });
   } catch (e) {

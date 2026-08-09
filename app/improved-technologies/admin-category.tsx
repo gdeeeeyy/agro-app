@@ -24,12 +24,7 @@ export default function ImprovedTechnologiesAdminCategory() {
         const arr = Array.isArray(cats) ? cats : [];
         const found = arr.find((c: any) => c.slug === slug);
         if (found) {
-          let labelEn = found.name_en;
-          if (found.slug === 'agronomy') labelEn = 'Agronomy crops';
-          else if (found.slug === 'horticulture') labelEn = 'Horticulture crops';
-          else if (found.slug === 'animal') labelEn = 'Animal Husbandary';
-          else if (found.slug === 'post-harvest') labelEn = 'Post Harvest technologies';
-          setCategoryName(currentLanguage === 'ta' && found.name_ta ? found.name_ta : labelEn);
+          setCategoryName(currentLanguage === 'ta' && found.name_ta ? found.name_ta : (found.name_en || found.slug));
         }
         const arts = await listImprovedArticles(String(slug), currentLanguage === 'ta' ? 'ta' : 'en');
         setArticles(Array.isArray(arts) ? arts : []);

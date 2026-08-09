@@ -5,7 +5,7 @@
     "version": "2.5.0",
     "android": {
       "package": "com.agriismart.app",
-      "versionCode": 26,
+      "versionCode": 22,
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/icon.png",
         "backgroundColor": "#4caf50"
