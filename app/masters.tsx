@@ -126,6 +126,11 @@ export default function Masters() {
   const [articleImgCaptionEn, setArticleImgCaptionEn] = useState('');
   const [articleImgCaptionTa, setArticleImgCaptionTa] = useState('');
 
+  const [editCatModal, setEditCatModal] = useState<{visible: boolean; cat: any}>({visible: false, cat: null});
+  const [editCatNameEn, setEditCatNameEn] = useState('');
+  const [editCatNameTa, setEditCatNameTa] = useState('');
+
+
   // Detailed export state
   const [exportModalVisible, setExportModalVisible] = useState(false);
   const [startDate, setStartDate] = useState(new Date(Date.now() - 30*24*60*60*1000).toISOString().split('T')[0]); // Default 30 days ago
@@ -981,13 +986,16 @@ if (diseasePendingImageUri) { const up = await uploadImage(diseasePendingImageUr
               const active = c.slug === improvedCategorySlug;
               const label = currentLanguage === 'ta' && c.name_ta ? c.name_ta : (c.name_en || c.slug);
               return (
-                <TouchableOpacity
-                  key={c.id}
-                  onPress={async () => { setImprovedCategorySlug(c.slug); resetArticleForm(); await loadImprovedCategoriesAndArticles(c.slug); }}
-                  style={{ paddingVertical:8, paddingHorizontal:14, borderRadius:20, borderWidth:2, borderColor: active ? '#4caf50' : '#e0e0e0', backgroundColor: active ? '#f1f8f4' : '#f9f9f9' }}
-                >
-                  <Text style={{ color: active ? '#4caf50' : '#333', fontWeight:'600' }}>{label}</Text>
-                </TouchableOpacity>
+                <View key={c.id} style={{ flexDirection:'row', alignItems:'center', paddingVertical:8, paddingHorizontal:14, borderRadius:20, borderWidth:2, borderColor: active ? '#4caf50' : '#e0e0e0', backgroundColor: active ? '#f1f8f4' : '#f9f9f9' }}>
+                  <TouchableOpacity onPress={async () => { setImprovedCategorySlug(c.slug); resetArticleForm(); await loadImprovedCategoriesAndArticles(c.slug); }}>
+                    <Text style={{ color: active ? '#4caf50' : '#333', fontWeight:'600' }}>{label}</Text>
+                  </TouchableOpacity>
+                  {active && (
+                    <TouchableOpacity onPress={() => { setEditCatNameEn(c.name_en || c.slug); setEditCatNameTa(c.name_ta || ''); setEditCatModal({ visible: true, cat: c }); }} style={{ marginLeft: 8 }}>
+                      <Ionicons name="create" size={16} color="#4caf50" />
+                    </TouchableOpacity>
+                  )}
+                </View>
               );
             })}
           </View>
@@ -1060,6 +1068,32 @@ if (diseasePendingImageUri) { const up = await uploadImage(diseasePendingImageUr
           </View>
           </ScrollView>
         <SafeAreaView edges={['bottom']} style={{ backgroundColor:'#fff' }} />
+      </Modal>
+
+      {/* Edit Category Modal */}
+      <Modal visible={editCatModal.visible} transparent animationType="fade" onRequestClose={()=> setEditCatModal({ visible:false, cat:null })}>
+        <View style={{ flex:1, backgroundColor:'rgba(0,0,0,0.3)', justifyContent:'center', alignItems:'center' }}>
+          <View style={{ width:'92%', backgroundColor:'#fff', borderRadius:16, overflow:'hidden', padding: 16 }}>
+            <Text style={{ fontSize: 18, fontWeight: '700', marginBottom: 12 }}>Rename Category</Text>
+            <TextInput style={styles.input} placeholder="Name (EN)" value={editCatNameEn} onChangeText={setEditCatNameEn} />
+            <TextInput style={[styles.input, { marginTop: 8 }]} placeholder="Name (TA)" value={editCatNameTa} onChangeText={setEditCatNameTa} />
+            <View style={{ flexDirection: 'row', justifyContent: 'flex-end', marginTop: 16, gap: 10 }}>
+              <TouchableOpacity style={[styles.masterBtn, { paddingHorizontal: 16, paddingVertical: 10 }]} onPress={()=> setEditCatModal({ visible:false, cat:null })}>
+                <Text style={styles.masterBtnText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={[styles.savePrimaryBtn, { paddingHorizontal: 16, paddingVertical: 10, marginTop: 0 }]} onPress={async ()=> {
+                if(editCatModal.cat) {
+                  const { updateImprovedCategory } = await import('../lib/database');
+                  await updateImprovedCategory(editCatModal.cat.id, { name_en: editCatNameEn, name_ta: editCatNameTa });
+                  setEditCatModal({ visible:false, cat:null });
+                  await loadImprovedCategoriesAndArticles(improvedCategorySlug);
+                }
+              }}>
+                <Text style={{ color:'#fff', fontWeight:'700' }}>Save</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
       </Modal>
 
       {/* Top-level image modals to stack above Saved sheets */}

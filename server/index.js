@@ -2121,17 +2121,18 @@ Respond strictly in JSON:
             throw new Error('No response from Groq API');
           }
 
-          const jsonMatch = String(textOutput).match(/\{[\s\S]*\}/);
+          const cleanedOutput = String(textOutput).replace(/<think>[\s\S]*?<\/think>/g, '');
+          const jsonMatch = cleanedOutput.match(/\{[\s\S]*\}/);
           if (!jsonMatch) {
             console.warn('No JSON found in Groq response:', textOutput);
-            return res.json({ plant: plantName, disease_or_pest: 'Unknown', description: String(textOutput), keywords: [] });
+            return res.json({ plant: plantName, disease_or_pest: 'Unknown', description: String(cleanedOutput).trim(), keywords: [] });
           }
 
           try {
             return res.json(JSON.parse(jsonMatch[0]));
           } catch {
             console.warn('Failed to parse extracted JSON:', jsonMatch[0]);
-            return res.json({ plant: plantName, disease_or_pest: 'Unknown', description: String(textOutput), keywords: [] });
+            return res.json({ plant: plantName, disease_or_pest: 'Unknown', description: String(cleanedOutput).trim(), keywords: [] });
           }
         } catch (err) {
           lastErr = err;

@@ -2,7 +2,7 @@
   "expo": {
     "name": "agriismart",
     "slug": "agriismart",
-    "version": "2.5.0",
+    "version": "2.5.1",
     "android": {
       "package": "com.agriismart.app",
       "versionCode": 22,
