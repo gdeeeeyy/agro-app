@@ -76,7 +76,7 @@ export default function Profile() {
           <Ionicons name="chevron-forward" size={18} color="#2d5016" />
         </TouchableOpacity>
       </ScrollView>
-      <Text style={styles.versionText}>v{Constants.expoConfig?.version ?? '2.5.0'}</Text>
+      <Text style={styles.versionText}>v{Constants.expoConfig?.version ?? '2.5.1'}</Text>
     </SafeAreaView>
   );
 }

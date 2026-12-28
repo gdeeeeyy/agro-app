@@ -1,10 +1,8 @@
 import 'dotenv/config';
 
-export default {
-  expo: {
-    name: "agriismart",
-    slug: "agriismart",
-    version: "2.4.7",
+export default ({ config }) => {
+  return {
+    ...config,
     orientation: "portrait",
     icon: "./assets/images/icon.png",
     scheme: "agriismart",
@@ -15,14 +13,10 @@ export default {
       bundleIdentifier: "com.agriismart.app"
     },
     android: {
-      adaptiveIcon: {
-        foregroundImage: "./assets/images/icon.png",
-        backgroundColor: "#4caf50"
-      },
+      ...config.android,
       edgeToEdgeEnabled: true,
       predictiveBackGestureEnabled: false,
       package: "com.agriismart.app",
-      versionCode: 21
     },
     web: {
       output: "static",
@@ -69,5 +63,6 @@ export default {
       supportNumber: process.env.EXPO_PUBLIC_SUPPORT_NUMBER,
       apiUrl: process.env.EXPO_PUBLIC_API_URL
     }
-  }
+  };
 };
+

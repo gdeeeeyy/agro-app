@@ -26,11 +26,10 @@ const TEXTBELT_URL = process.env.TEXTBELT_URL || 'https://textbelt.com/text';
 const TEXTBELT_KEY = process.env.TEXTBELT_KEY || 'textbelt';
 
 // Groq API (server-side only - never expose to client)
-const GROQ_API_KEY = process.env.GROQ_API_KEY;
-const GROQ_BASE_URL = process.env.GROQ_BASE_URL || 'https://api.groq.com/openai/v1';
+const AI_API_KEY = process.env.GEMINI_API_KEY || process.env.GROQ_API_KEY;
+const AI_BASE_URL = process.env.AI_BASE_URL || process.env.GROQ_BASE_URL || 'https://generativelanguage.googleapis.com/v1beta/openai';
 // Vision-capable model name. You can override this on Render.
-// Note: Groq deprecates preview model IDs; check active vision models if you see 400/404 errors.
-const GROQ_VISION_MODEL = process.env.GROQ_VISION_MODEL || 'qwen/qwen3.6-27b';
+const AI_VISION_MODEL = process.env.AI_VISION_MODEL || process.env.GROQ_VISION_MODEL || 'gemini-3.5-flash-lite';
 
 const ADMIN_OTP_NUMBER = '1234567890';
 const OTP_WINDOW_MINUTES = 10;
@@ -2022,8 +2021,8 @@ app.post('/analyze-plant', async (req, res) => {
       return res.status(400).json({ error: 'base64Image and plantName required' });
     }
 
-    if (!GROQ_API_KEY) {
-      console.error('GROQ_API_KEY not configured');
+    if (!AI_API_KEY) {
+      console.error('GEMINI_API_KEY / GROQ_API_KEY not configured');
       return res.status(500).json({
         plant: plantName,
         disease_or_pest: 'Service unavailable',
@@ -2067,7 +2066,7 @@ Respond strictly in JSON:
 
     // Groq uses an OpenAI-compatible Chat Completions API.
     // For vision models, send a text+image message.
-    const modelsToTry = Array.from(new Set([GROQ_VISION_MODEL, 'qwen/qwen3.6-27b']));
+    const modelsToTry = Array.from(new Set([AI_VISION_MODEL, 'gemini-3.5-flash-lite']));
 
     let lastErr = null;
     for (const modelCandidate of modelsToTry) {
@@ -2091,7 +2090,7 @@ Respond strictly in JSON:
         ],
       };
 
-      const url = `${GROQ_BASE_URL}/chat/completions`;
+      const url = `${AI_BASE_URL}/chat/completions`;
 
       // Retry logic
       const maxRetries = 2;
@@ -2103,7 +2102,7 @@ Respond strictly in JSON:
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              Authorization: `Bearer ${GROQ_API_KEY}`,
+              Authorization: `Bearer ${AI_API_KEY}`,
             },
             body: JSON.stringify(payload),
           });
